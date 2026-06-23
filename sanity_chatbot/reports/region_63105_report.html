@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Region 63105 — Sanity Report</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel-2: #1c2230; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --ok: #2ea043; --bad: #f85149; --warn: #d29922; --accent: #58a6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5; padding: 32px 20px 64px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  header.page { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px; }
+  header.page h1 { margin: 0 0 4px; font-size: 24px; }
+  header.page .meta { color: var(--muted); font-size: 13px; }
+  header.page .meta span { margin-right: 16px; }
+  .mono { font-family: var(--mono); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 32px; }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: center; }
+  .stat .num { font-size: 30px; font-weight: 700; line-height: 1; }
+  .stat .lbl { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin-top: 6px; }
+  .num-ok { color: var(--ok); } .num-bad { color: var(--bad); } .num-warn { color: var(--warn); }
+
+  .card { background: var(--panel); border: 1px solid var(--border); border-left-width: 4px; border-radius: 10px; margin-bottom: 16px; overflow: hidden; }
+  .card-healthy { border-left-color: var(--ok); }
+  .card-unhealthy { border-left-color: var(--bad); }
+  .card-error { border-left-color: var(--warn); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: var(--panel-2); border-bottom: 1px solid var(--border); }
+  .card-title { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .hostname { font-size: 16px; font-weight: 600; }
+  .ip { color: var(--muted); font-size: 13px; }
+  .badge { font-size: 11px; font-weight: 700; letter-spacing: .05em; padding: 4px 10px; border-radius: 20px; }
+  .badge-healthy { background: rgba(46,160,67,.15); color: var(--ok); }
+  .badge-unhealthy { background: rgba(248,81,73,.15); color: var(--bad); }
+  .badge-error { background: rgba(210,153,34,.15); color: var(--warn); }
+  .card-body { padding: 14px 18px; }
+
+  .kv { display: flex; gap: 16px; padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,.05); }
+  .kv:last-of-type { border-bottom: none; }
+  .kv .k { color: var(--muted); min-width: 140px; font-size: 13px; }
+  .kv .v { font-size: 14px; }
+
+  .pill { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+  .pill-ok { background: rgba(46,160,67,.18); color: var(--ok); }
+  .pill-bad { background: rgba(248,81,73,.18); color: var(--bad); }
+  .pill-warn { background: rgba(210,153,34,.18); color: var(--warn); }
+
+  .svc-table { width: 100%; border-collapse: collapse; margin: 10px 0 6px; font-size: 13px; }
+  .svc-table th { text-align: left; color: var(--muted); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .svc-table td { padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,.04); vertical-align: middle; }
+  .reason { color: var(--warn); font-family: var(--mono); font-size: 12px; }
+
+  .fixed-block { margin-top: 12px; background: rgba(46,160,67,.08); border: 1px solid rgba(46,160,67,.25); border-radius: 8px; padding: 10px 14px; }
+  .fixed-title { color: var(--ok); font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .fixed-block ul { margin: 0; padding-left: 18px; }
+  .fixed-block li { font-size: 13px; padding: 1px 0; }
+
+  .error-block { background: rgba(210,153,34,.08); border: 1px solid rgba(210,153,34,.25); border-radius: 8px; padding: 10px 14px; color: var(--warn); font-family: var(--mono); font-size: 13px; }
+
+  footer.page { margin-top: 40px; color: var(--muted); font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page">
+    <h1>Region 63105 — Sanity Report</h1>
+    <div class="meta">
+      <span>Generated: 2026-06-23 17:31:24</span>
+      <span>Auto-fix: OFF</span>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="num">2</div><div class="lbl">Total</div></div>
+    <div class="stat"><div class="num num-ok">2</div><div class="lbl">Healthy</div></div>
+    <div class="stat"><div class="num num-bad">0</div><div class="lbl">Unhealthy</div></div>
+    <div class="stat"><div class="num num-warn">0</div><div class="lbl">Unreachable</div></div>
+    
+  </div>
+
+  
+        <div class="card card-healthy">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="hostname">198.18.169.34</span>
+              
+            </div>
+            <span class="badge badge-healthy">HEALTHY</span>
+          </div>
+          <div class="card-body">
+            
+            <div class="kv"><span class="k">Install version</span>
+              <span class="v mono">release-FF-22.5.0.4194-2026-04-22T231812.898Z</span></div>
+                <div class="kv"><span class="k">SUSPEND_FLAG</span>
+                  <span class="v"><span class="pill pill-ok">0</span> healthy</span></div>
+                <div class="kv"><span class="k">Akamai services</span>
+                  <span class="v"><span class="pill pill-ok">ALL RUNNING</span></span></div>
+            
+          </div>
+        </div>
+        <div class="card card-healthy">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="hostname">198.18.169.32</span>
+              
+            </div>
+            <span class="badge badge-healthy">HEALTHY</span>
+          </div>
+          <div class="card-body">
+            
+            <div class="kv"><span class="k">Install version</span>
+              <span class="v mono">release-GREL-5310-FF-2026-03-03-13-08</span></div>
+                <div class="kv"><span class="k">SUSPEND_FLAG</span>
+                  <span class="v"><span class="pill pill-ok">0</span> healthy</span></div>
+                <div class="kv"><span class="k">Akamai services</span>
+                  <span class="v"><span class="pill pill-ok">ALL RUNNING</span></span></div>
+            
+          </div>
+        </div>
+
+  <footer class="page">region_sanity_agent.py · 2 machine(s) checked</footer>
+</div>
+</body>
+</html>
