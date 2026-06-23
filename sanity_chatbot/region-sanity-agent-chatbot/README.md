@@ -120,3 +120,18 @@ The tests mock command execution and do not run real region sanity checks.
 - `src/utils/command_parser.py`: strict command parser and flag allowlist
 - `src/handlers/health_check_handler.py`: subprocess runner, report parser, response formatter
 - `tests/`: parser, handler, and bot tests
+
+
+
+### cmd to run the chat bot in browser 
+
+CMD : 
+
+- `cd /Users/abhprasa/sanity_agent/region-sanity-agent-chatbot`
+- `PYTHONPATH=/Users/abhprasa/sanity_agent/region-sanity-agent-chatbot /Users/abhprasa/sanity_agent/.venv/bin/python src/web.py`
+
+
+```text
+cd /Users/abhprasa/sanity_agent/region-sanity-agent-chatbot
+PYTHONPATH=/Users/abhprasa/sanity_agent/region-sanity-agent-chatbot /Users/abhprasa/sanity_agent/.venv/bin/python src/web.py
+```
