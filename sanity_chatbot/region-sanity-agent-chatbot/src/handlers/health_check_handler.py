@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 CHATBOT_ROOT = Path(__file__).resolve().parents[2]
-WORKSPACE_ROOT = CHATBOT_ROOT.parent
+WORKSPACE_ROOT = CHATBOT_ROOT.parents[1]
 SANITY_SCRIPT = WORKSPACE_ROOT / "region_sanity_agent.py"
 REPORTS_DIR = WORKSPACE_ROOT / "reports"
 

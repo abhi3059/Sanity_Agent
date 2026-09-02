@@ -80,7 +80,7 @@ Command behavior:
 Runs:
 
 ```bash
-python3 ../region_sanity_agent.py 63096 --html --no-fix
+python3 ../../region_sanity_agent.py 63096 --html --no-fix
 ```
 
 ```text
@@ -90,7 +90,7 @@ python3 ../region_sanity_agent.py 63096 --html --no-fix
 Runs:
 
 ```bash
-python3 ../region_sanity_agent.py 63096 --html
+python3 ../../region_sanity_agent.py 63096 --html
 ```
 
 ```text
@@ -100,7 +100,7 @@ python3 ../region_sanity_agent.py 63096 --html
 Runs:
 
 ```bash
-python3 ../region_sanity_agent.py 63096 --html --no-fix --parallel 20
+python3 ../../region_sanity_agent.py 63096 --html --no-fix --parallel 20
 ```
 
 ## Supported Commands
