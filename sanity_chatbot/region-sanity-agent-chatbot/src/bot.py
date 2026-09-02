@@ -10,7 +10,7 @@ from src.handlers.health_check_handler import format_health_response, handle_hea
 from src.utils.command_parser import parse_command
 
 
-HELP_TEXT = "Commands: /sanity <region> [--no-fix|--fix] [--parallel N], /health check <region>, /quit"
+HELP_TEXT = "Commands: /sanity <region> [region ...] [--no-fix|--fix] [--parallel N], /health check <region>; comma lists also work, e.g. /sanity 63016,63017; /quit"
 
 
 def process_command(user_input):

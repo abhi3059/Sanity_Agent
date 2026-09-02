@@ -100,12 +100,58 @@ class SanityReportParser(HTMLParser):
 
 
 def build_sanity_command(parsed_command):
-    command = ["python3", str(SANITY_SCRIPT), parsed_command["region"], "--html"]
+    regions = parsed_command.get("regions") or [parsed_command["region"]]
+    command = ["python3", str(SANITY_SCRIPT), *regions, "--html"]
     if parsed_command.get("no_fix", True):
         command.append("--no-fix")
     if parsed_command.get("parallel"):
         command.extend(["--parallel", str(parsed_command["parallel"])])
     return command
+
+
+def _relative_report_path(region):
+    return Path("reports") / f"region_{region}_report.html"
+
+
+def _empty_region_report(region):
+    return {
+        "region": region,
+        "total": 0,
+        "healthy": 0,
+        "unhealthy": 0,
+        "unreachable": 0,
+        "machines": [],
+        "unhealthy_machines": [],
+    }
+
+
+def _combine_region_reports(regions):
+    combined = {
+        "region": ",".join(regions),
+        "regions": regions,
+        "total": 0,
+        "healthy": 0,
+        "unhealthy": 0,
+        "unreachable": 0,
+        "machines": [],
+        "unhealthy_machines": [],
+        "report_paths": [],
+    }
+
+    for region in regions:
+        report_path = REPORTS_DIR / f"region_{region}_report.html"
+        region_report = parse_report(report_path) if report_path.exists() else _empty_region_report(region)
+        combined["total"] += region_report.get("total", 0)
+        combined["healthy"] += region_report.get("healthy", 0)
+        combined["unhealthy"] += region_report.get("unhealthy", 0)
+        combined["unreachable"] += region_report.get("unreachable", 0)
+        combined["machines"].extend(region_report.get("machines", []))
+        combined["unhealthy_machines"].extend(
+            {**machine, "region": region} for machine in region_report.get("unhealthy_machines", [])
+        )
+        combined["report_paths"].append(str(_relative_report_path(region)))
+
+    return combined
 
 
 def handle_health_check(parsed_command, runner=subprocess.run):
@@ -114,7 +160,8 @@ def handle_health_check(parsed_command, runner=subprocess.run):
     if parsed_command.get("action") != "health_check":
         return {"error": "Unsupported command"}
 
-    region = parsed_command["region"]
+    regions = parsed_command.get("regions") or [parsed_command["region"]]
+    region = regions[0]
     command = build_sanity_command(parsed_command)
 
     try:
@@ -130,18 +177,26 @@ def handle_health_check(parsed_command, runner=subprocess.run):
     except subprocess.TimeoutExpired:
         return {"error": f"Sanity check for region {region} timed out"}
 
-    report_path = REPORTS_DIR / f"region_{region}_report.html"
-    report = parse_report(report_path) if report_path.exists() else parse_output(result.stdout)
+    if len(regions) == 1:
+        report_path = REPORTS_DIR / f"region_{region}_report.html"
+        report = parse_report(report_path) if report_path.exists() else parse_output(result.stdout)
+        report_path_payload = str(report_path.relative_to(WORKSPACE_ROOT))
+    else:
+        report = _combine_region_reports(regions)
+        report_path_payload = None
+
     report.update(
         {
-            "region": region,
+            "region": report.get("region", region),
+            "regions": regions,
             "exit_code": result.returncode,
             "stdout": result.stdout,
             "stderr": result.stderr,
-            "report_path": str(report_path.relative_to(WORKSPACE_ROOT)),
             "auto_fix": not parsed_command.get("no_fix", True),
         }
     )
+    if report_path_payload:
+        report["report_path"] = report_path_payload
 
     if result.returncode not in (0, 1):
         report["error"] = result.stderr.strip() or result.stdout.strip() or "Sanity check failed"
@@ -186,8 +241,10 @@ def format_health_response(report):
     if report.get("error"):
         return f"Could not run sanity check.\n\n{report['error']}"
 
+    regions = report.get("regions") or [report["region"]]
+    region_label = ", ".join(regions)
     lines = [
-        f"Region {report['region']} sanity check complete.",
+        f"Region {region_label} sanity check complete.",
         "",
         f"Total: {report['total']}",
         f"Healthy: {report['healthy']}",
@@ -208,7 +265,12 @@ def format_health_response(report):
                 )
             else:
                 service_details = "see report"
-            lines.append(f"- {machine.get('host')}: {service_details}")
+            region_prefix = f"region {machine['region']} " if machine.get("region") else ""
+            lines.append(f"- {region_prefix}{machine.get('host')}: {service_details}")
 
-    lines.extend(["", f"Report: {report['report_path']}"])
+    if report.get("report_paths"):
+        lines.extend(["", "Reports:"])
+        lines.extend(f"- {report_path}" for report_path in report["report_paths"])
+    else:
+        lines.extend(["", f"Report: {report['report_path']}"])
     return "\n".join(lines)

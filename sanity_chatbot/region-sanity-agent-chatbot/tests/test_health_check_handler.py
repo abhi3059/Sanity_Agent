@@ -22,6 +22,13 @@ class TestHealthCheckHandler(unittest.TestCase):
         self.assertEqual(command[-4:], ["63016", "--html", "--parallel", "20"])
         self.assertNotIn("--no-fix", command)
 
+    def test_build_sanity_command_with_multiple_regions(self):
+        command = build_sanity_command(
+            {"action": "health_check", "region": "63016", "regions": ["63016", "63017"], "no_fix": True, "parallel": None}
+        )
+
+        self.assertEqual(command[-4:], ["63016", "63017", "--html", "--no-fix"])
+
     def test_handle_health_check_uses_runner_and_parses_stdout(self):
         calls = []
 
@@ -104,6 +111,24 @@ Unreachable      : 0
         self.assertIn("Region 63016 sanity check complete.", response)
         self.assertIn("198.18.1.1: mdtagent not running", response)
         self.assertIn("Report: reports/region_63016_report.html", response)
+
+    def test_format_health_response_lists_multiple_reports(self):
+        response = format_health_response(
+            {
+                "region": "63016,63017",
+                "regions": ["63016", "63017"],
+                "total": 2,
+                "healthy": 2,
+                "unhealthy": 0,
+                "unreachable": 0,
+                "auto_fix": False,
+                "report_paths": ["reports/region_63016_report.html", "reports/region_63017_report.html"],
+                "unhealthy_machines": [],
+            }
+        )
+
+        self.assertIn("Region 63016, 63017 sanity check complete.", response)
+        self.assertIn("Reports:\n- reports/region_63016_report.html\n- reports/region_63017_report.html", response)
 
     def test_handle_health_check_rejects_unparsed_command(self):
         response = handle_health_check("health_check 63016")

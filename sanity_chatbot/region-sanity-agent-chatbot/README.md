@@ -51,6 +51,26 @@ Example commands inside the chatbot:
 /quit
 ```
 
+## DB Validation Agent
+
+The browser app includes a `DB Validation Agent` tab. It lists CSV-backed Query2 tables from `/usr/local/akamai/work/ghost_csvs` on the query host. Enter one table name or a comma-separated list of tables, or click a table from the sidebar, and the app reads the CSV metadata header/type/description lines, shows whether the table exists, generates validation forms, executes `SELECT` queries through `sql2`, and compares only the fields you filled in.
+
+The DB agent runs queries on `root@198.18.108.133`, where `/a/bin/sql2` is available:
+
+```bash
+ssh root@198.18.108.133 '/a/bin/sql2 -q agg-mega.shared.qa.akamai.com "select * from machine_info_v2 where physregion=63106"'
+```
+
+For validation, the backend generates queries such as:
+
+```sql
+SELECT * FROM `ghost_mdc_cache` WHERE `ghostip`='198.18.108.133';
+```
+
+Table names and column names are strictly validated before they are included in SQL, and field values are SQL-escaped before being sent to `sql2`.
+
+The DB agent uses primary-key fields for lookup when you provide them. If no primary-key value is filled in, it uses the first filled field as the lookup condition and ignores blank fields.
+
 Command behavior:
 
 ```text
@@ -120,18 +140,3 @@ The tests mock command execution and do not run real region sanity checks.
 - `src/utils/command_parser.py`: strict command parser and flag allowlist
 - `src/handlers/health_check_handler.py`: subprocess runner, report parser, response formatter
 - `tests/`: parser, handler, and bot tests
-
-
-
-### cmd to run the chat bot in browser 
-
-CMD : 
-
-- `cd /Users/abhprasa/sanity_agent/region-sanity-agent-chatbot`
-- `PYTHONPATH=/Users/abhprasa/sanity_agent/region-sanity-agent-chatbot /Users/abhprasa/sanity_agent/.venv/bin/python src/web.py`
-
-
-```text
-cd /Users/abhprasa/sanity_agent/region-sanity-agent-chatbot
-PYTHONPATH=/Users/abhprasa/sanity_agent/region-sanity-agent-chatbot /Users/abhprasa/sanity_agent/.venv/bin/python src/web.py
-```

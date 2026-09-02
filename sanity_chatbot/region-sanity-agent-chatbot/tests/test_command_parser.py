@@ -7,25 +7,37 @@ class TestCommandParser(unittest.TestCase):
     def test_parse_valid_command(self):
         self.assertEqual(
             parse_command("health check 63016"),
-            {"action": "health_check", "region": "63016", "no_fix": True, "parallel": None},
+            {"action": "health_check", "region": "63016", "regions": ["63016"], "no_fix": True, "parallel": None},
         )
 
     def test_parse_sanity_command_with_fix(self):
         self.assertEqual(
             parse_command("sanity 63016 --fix --parallel 20"),
-            {"action": "health_check", "region": "63016", "no_fix": False, "parallel": 20},
+            {"action": "health_check", "region": "63016", "regions": ["63016"], "no_fix": False, "parallel": 20},
         )
 
     def test_parse_slash_command(self):
         self.assertEqual(
             parse_command("/sanity 63016 --no-fix"),
-            {"action": "health_check", "region": "63016", "no_fix": True, "parallel": None},
+            {"action": "health_check", "region": "63016", "regions": ["63016"], "no_fix": True, "parallel": None},
         )
 
     def test_parse_command_with_extra_spaces(self):
         self.assertEqual(
             parse_command("   health check   63016   "),
-            {"action": "health_check", "region": "63016", "no_fix": True, "parallel": None},
+            {"action": "health_check", "region": "63016", "regions": ["63016"], "no_fix": True, "parallel": None},
+        )
+
+    def test_parse_comma_separated_regions(self):
+        self.assertEqual(
+            parse_command("/sanity 63016,63017 --no-fix"),
+            {"action": "health_check", "region": "63016", "regions": ["63016", "63017"], "no_fix": True, "parallel": None},
+        )
+
+    def test_parse_space_separated_regions(self):
+        self.assertEqual(
+            parse_command("/sanity 63016 63017 --parallel 4"),
+            {"action": "health_check", "region": "63016", "regions": ["63016", "63017"], "no_fix": True, "parallel": 4},
         )
 
     def test_parse_invalid_command(self):

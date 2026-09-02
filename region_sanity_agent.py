@@ -54,7 +54,7 @@ AGG_HOST = "agg-mega.shared.qa.akamai.com"
 # Host where /a/bin/sql2 lives. If set (e.g. "akatest@198.18.71.15"), the query is run
 # there over SSH. Set to "" or "local" to run sql2 on the current machine instead.
 # Override at runtime with --query-host.
-QUERY_HOST = "akatest@198.18.71.15"
+QUERY_HOST = "root@198.18.56.141"
 
 def get_machines_in_region(region: str) -> list[dict]:
     """

@@ -1,7 +1,15 @@
 import shlex
+import re
 
 
 VALID_COMMANDS = {"sanity", "health", "check"}
+
+
+def _split_regions(region_args):
+    regions = []
+    for arg in region_args:
+        regions.extend(region for region in re.split(r"[\s,]+", arg) if region)
+    return regions
 
 
 def parse_command(user_input):
@@ -30,18 +38,26 @@ def parse_command(user_input):
     if not args:
         return {"error": "Region number is required"}
 
-    region = args[0]
-    if not region.isdigit():
+    region_args = []
+    index = 0
+    while index < len(args) and not args[index].startswith("--"):
+        region_args.append(args[index])
+        index += 1
+
+    regions = _split_regions(region_args)
+    if not regions:
+        return {"error": "Region number is required"}
+    if not all(region.isdigit() for region in regions):
         return {"error": "Region number must be numeric"}
 
     parsed = {
         "action": "health_check",
-        "region": region,
+        "region": regions[0],
+        "regions": regions,
         "no_fix": True,
         "parallel": None,
     }
 
-    index = 1
     while index < len(args):
         flag = args[index]
         if flag == "--no-fix":
